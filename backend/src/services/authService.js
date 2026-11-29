@@ -3,8 +3,18 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../database/prisma.js';
 
-// CADASTRO DE USUÁRIO
 export async function registerUser({ name, email, password }) {
+
+  const allowedDomain = process.env.ALLOWED_EMAIL_DOMAIN;
+  const emailDomain = email.trim().toLowerCase().split('@')[1];
+
+  if (emailDomain !== allowedDomain) {
+    const error = new Error(
+      'Apenas e-mails corporativos são permitidos.'
+    );
+    error.statusCode = 403;
+    throw error;
+  }
 
   const existingUser = await prisma.user.findUnique({
     where: { email }
