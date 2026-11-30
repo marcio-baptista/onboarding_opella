@@ -417,3 +417,54 @@ input {
     grid-template-columns: 1fr;
   }
 }
+
+.edit-product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.edit-product-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 14px;
+}
+
+.edit-product-form input,
+.edit-product-form textarea {
+  width: 100%;
+  padding: 10px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  font: inherit;
+}
+
+.edit-product-form textarea {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.edit-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.edit-actions button,
+.edit-button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.edit-button {
+  margin-top: 16px;
+}
+
+.edit-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

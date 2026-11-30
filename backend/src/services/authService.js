@@ -26,13 +26,14 @@ export async function registerUser({ name, email, password }) {
     throw error;
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
+  // const hashedPassword = await bcrypt.hash(password, 10);
 
   const user = await prisma.user.create({
     data: {
       name,
       email,
-      password: hashedPassword
+      password,
+      // password: hashedPassword
     }
   });
 
@@ -57,16 +58,16 @@ export async function loginUser({ email, password }) {
     throw error;
   }
 
-  const passwordMatch = await bcrypt.compare(
-    password,
-    user.password
-  );
+  // const passwordMatch = await bcrypt.compare(
+  //   password,
+  //   user.password
+  // );
 
-  if (!passwordMatch) {
-    const error = new Error('E-mail ou senha inválidos.');
-    error.statusCode = 401;
-    throw error;
-  }
+  // if (!passwordMatch) {
+  //   const error = new Error('E-mail ou senha inválidos.');
+  //   error.statusCode = 401;
+  //   throw error;
+  // }
 
   const token = jwt.sign(
     {

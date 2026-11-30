@@ -47,4 +47,11 @@ export const productService = {
   getAll() {
     return request('/api/products');
   },
+
+  update(id, productData) {
+    return request(`/api/products/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(productData),
+    });
+  },
 };

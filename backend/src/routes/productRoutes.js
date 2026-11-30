@@ -7,17 +7,19 @@ import {
   createProduct,
   deleteProduct,
   updateProduct,
-  getProducts
+  getProducts,
+  getProductById
 } from '../controllers/productController.js';
 
 const router = Router();
 
-router.get(
-  '/',
-  authenticate,
-  getProducts
-);
+// Consultar todos os produtos
+router.get('/', authenticate, getProducts);
 
+// Consultar um produto pelo ID
+router.get('/:id', authenticate, getProductById);
+
+// Cadastrar produto
 router.post(
   '/',
   authenticate,
@@ -25,6 +27,7 @@ router.post(
   createProduct
 );
 
+// Atualizar produto
 router.put(
   '/:id',
   authenticate,
@@ -32,6 +35,7 @@ router.put(
   updateProduct
 );
 
+// Excluir produto
 router.delete(
   '/:id',
   authenticate,

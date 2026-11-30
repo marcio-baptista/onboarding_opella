@@ -13,6 +13,6 @@ export function authorize(...roles) {
       });
     }
 
-    nextx();
+    next();
   };
 }
