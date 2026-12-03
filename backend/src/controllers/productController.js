@@ -60,3 +60,34 @@ export async function deleteProduct(req, res, next) {
     next(error);
   }
 }
+export async function restoreProduct(id) {
+  const product = await prisma.product.findUnique({
+    where: { id: Number(id) }
+  });
+
+  if (!product) {
+    throw new Error('Produto não encontrado.');
+  }
+
+  if (!product.deletedAt) {
+    throw new Error('Este produto não está excluído.');
+  }
+
+  return await prisma.product.update({
+    where: { id: Number(id) },
+    data: {
+      deletedAt: null
+    }
+  });
+}
+
+export async function getDeletedProducts() {
+  return await prisma.product.findMany({
+    where: {
+      deletedAt: {
+        not: null
+      }
+    }
+  });
+
+}

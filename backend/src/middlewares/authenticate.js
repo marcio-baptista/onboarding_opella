@@ -3,7 +3,6 @@ import jwt from 'jsonwebtoken';
 
 export function authenticate(req, res, next) {
   try {
-    // Recupera o token do cabeçalho HTTP
     const authHeader = req.headers.authorization;
 
    if (!authHeader) {
@@ -12,7 +11,6 @@ export function authenticate(req, res, next) {
   });
 }
 
-    // Formato esperado: Bearer TOKEN
     const [scheme, token] = authHeader.split(' ');
 
     if (scheme !== 'Bearer' || !token) {
@@ -21,13 +19,11 @@ export function authenticate(req, res, next) {
       });
     }
 
-    // Valida o JWT
     const decoded = jwt.verify(
       token,
       process.env.JWT_SECRET
     );
 
-    // Disponibiliza os dados do usuário para as próximas etapas
     req.user = {
       id: decoded.id,
       email: decoded.email,

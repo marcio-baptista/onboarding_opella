@@ -2,7 +2,6 @@
 import bcrypt from 'bcrypt';
 import { prisma } from '../database/prisma.js';
 
-// LISTAR TODOS OS USUÁRIOS
 export async function getUsers(req, res) {
   try {
     const users = await prisma.user.findMany({
@@ -26,7 +25,6 @@ export async function getUsers(req, res) {
   }
 }
 
-// ATUALIZAR USUÁRIO
 export async function updateUser(req, res) {
   try {
     const { id } = req.params;

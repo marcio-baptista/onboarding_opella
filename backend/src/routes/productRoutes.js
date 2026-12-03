@@ -8,39 +8,52 @@ import {
   deleteProduct,
   updateProduct,
   getProducts,
-  getProductById
+  getProductById,
+  restoreProduct,
+  getDeletedProducts
 } from '../controllers/productController.js';
 
 const router = Router();
 
-// Consultar todos os produtos
+
 router.get('/', authenticate, getProducts);
 
-// Consultar um produto pelo ID
 router.get('/:id', authenticate, getProductById);
 
-// Cadastrar produto
 router.post(
   '/',
   authenticate,
-  authorize('ADMIN', 'PRODUCT_MANAGER'),
+  authorize('ADMIN'),
   createProduct
 );
 
-// Atualizar produto
 router.put(
   '/:id',
   authenticate,
-  authorize('ADMIN', 'PRODUCT_MANAGER'),
+  authorize('ADMIN'),
   updateProduct
 );
 
-// Excluir produto
 router.delete(
   '/:id',
   authenticate,
   authorize('ADMIN'),
   deleteProduct
 );
+
+router.get(
+  '/deleted',
+  authenticate,
+  authorize('ADMIN'),
+  getDeletedProducts
+);
+
+router.patch(
+  '/:id/restore',
+  authenticate,
+  authorize('ADMIN'),
+  restoreProduct
+);
+
 
 export default router;

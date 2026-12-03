@@ -1,6 +1,8 @@
 import { Prisma } from '@prisma/client';
 import { prisma } from '../database/prisma.js';
 
+
+
 function createError(message, statusCode) {
   const error = new Error(message);
   error.statusCode = statusCode;
@@ -92,6 +94,8 @@ function validateProductData(data, partial = false) {
   return validatedData;
 }
 
+
+
 export async function createProduct(data) {
   const validatedData = validateProductData(data);
 
@@ -104,11 +108,15 @@ export async function createProduct(data) {
 }
 
 export async function getProducts() {
-  return prisma.product.findMany({
-    orderBy: {
-      createdAt: 'desc'
+  return await prisma.product.findMany({
+    where: {
+      deletedAt: null
     }
   });
+
+  
+
+  
 }
 
 export async function getProductById(id) {
@@ -139,11 +147,13 @@ export async function updateProduct(id, data) {
 }
 
 export async function deleteProduct(id) {
-  const productId = validateId(id);
-
-  await getProductById(productId);
-
-  return prisma.product.delete({
-    where: { id: productId }
+  return await prisma.product.update({
+    where: { id: Number(id) },
+    data: {
+      deletedAt: new Date()
+    }
   });
 }
+
+
+

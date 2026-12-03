@@ -13,12 +13,44 @@ export default function Products() {
   const [saving, setSaving] = useState(false);
   const [editError, setEditError] = useState('');
 
+  const [deletedProducts, setDeletedProducts] = useState([]);
+
   const [form, setForm] = useState({
     name: '',
     description: '',
     price: '',
     stock: 0,
   });
+
+  async function loadDeletedProducts() {
+  try {
+    const response = await productService.getDeleted();
+    setDeletedProducts(response);
+  } catch (err) {
+    setError(err.message || 'Erro ao carregar produtos excluídos.');
+  }
+}
+
+async function handleRestore(product) {
+  const confirmed = window.confirm(
+    `Deseja restaurar "${product.name}"?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await productService.restore(product.id);
+
+    setDeletedProducts((current) =>
+      current.filter((item) => item.id !== product.id)
+    );
+
+    const response = await productService.getAll();
+    setProducts(response);
+  } catch (err) {
+    setError(err.message || 'Erro ao restaurar produto.');
+  }
+}
 
   const { user, logout } = useAuth();
   const navigate = useNavigate();
@@ -67,6 +99,8 @@ export default function Products() {
       stock: product.stock ?? 0,
     });
   }
+
+  
 
   function handleCancel() {
     setEditingId(null);
@@ -127,6 +161,30 @@ export default function Products() {
       setSaving(false);
     }
   }
+
+  async function handleDelete(product) {
+  const confirmed = window.confirm(
+    `Tem certeza que deseja excluir "${product.name}"?`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await productService.delete(product.id);
+
+    setProducts((current) =>
+      current.filter((item) => item.id !== product.id)
+    );
+  } catch (err) {
+    if (err.status === 401) {
+      logout();
+      navigate('/login', { replace: true });
+      return;
+    }
+
+    setError(err.message || 'Erro ao excluir produto.');
+  }
+}
 
   return (
     <main className="products-page">
@@ -216,6 +274,7 @@ export default function Products() {
                       />
                     </label>
 
+                     
                     {editError && (
                       <div className="error-message" role="alert">
                         {editError}
@@ -259,14 +318,23 @@ export default function Products() {
 
                     <p>Estoque: {product.stock ?? 0}</p>
 
-                    {canEdit && (
-                      <button
-                        className="edit-button"
-                        onClick={() => handleEdit(product)}
-                      >
-                        Editar produto
-                      </button>
-                    )}
+                   {canEdit && (
+  <button
+    className="edit-button"
+    onClick={() => handleEdit(product)}
+  >
+    Editar produto
+  </button>
+)}
+
+{user?.role === 'ADMIN' && (
+  <button
+    className="delete-button"
+    onClick={() => handleDelete(product)}
+  >
+    Excluir produto
+  </button>
+)}
                   </>
                 )}
               </article>
@@ -274,6 +342,8 @@ export default function Products() {
           </div>
         )}
       </section>
+
+      
     </main>
   );
 }

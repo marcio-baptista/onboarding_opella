@@ -1,7 +1,6 @@
 
 import * as authService from '../services/authService.js';
 
-// CADASTRO DE USUÁRIO
 export async function register(req, res) {
   try {
     const { name, email, password } = req.body;
@@ -34,7 +33,6 @@ export async function register(req, res) {
   }
 }
 
-// LOGIN DE USUÁRIO
 export async function login(req, res) {
   try {
     const { email, password } = req.body;

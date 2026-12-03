@@ -41,6 +41,13 @@ export const authService = {
       body: JSON.stringify(credentials),
     });
   },
+
+  register(userData) {
+    return request('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(userData),
+    });
+  },
 };
 
 export const productService = {
@@ -54,4 +61,20 @@ export const productService = {
       body: JSON.stringify(productData),
     });
   },
+
+  delete(id) {
+    return request(`/api/products/${id}`, {
+      method: 'DELETE',
+    });
+  },
+
+  getDeleted() {
+  return request('/api/products/deleted');
+},
+
+restore(id) {
+  return request(`/api/products/${id}/restore`, {
+    method: 'PATCH',
+  });
+},
 };

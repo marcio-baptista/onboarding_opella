@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 
 export default function Login() {
   const { login, isAuthenticated } = useAuth();
@@ -93,8 +93,13 @@ export default function Login() {
         </form>
 
         <footer className="login-footer">
-          Acesso restrito a usuários Monks autorizados.
-        </footer>
+      <p>Acesso restrito a usuários Monks autorizados.</p>
+
+      <p>
+        Ainda não possui uma conta?{' '}
+        <Link to="/register">Cadastre-se</Link>
+      </p>
+    </footer>
 
       </section>
     </main>

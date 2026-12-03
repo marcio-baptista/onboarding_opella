@@ -3,10 +3,14 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import { prisma } from '../database/prisma.js';
 
+
 export async function registerUser({ name, email, password }) {
 
+  name = name.trim();
+  email = email.trim().toLowerCase();
+
   const allowedDomain = process.env.ALLOWED_EMAIL_DOMAIN;
-  const emailDomain = email.trim().toLowerCase().split('@')[1];
+  const emailDomain = email.split('@')[1];
 
   if (emailDomain !== allowedDomain) {
     const error = new Error(
@@ -26,17 +30,24 @@ export async function registerUser({ name, email, password }) {
     throw error;
   }
 
-  // const hashedPassword = await bcrypt.hash(password, 10);
+  const hashedPassword = await bcrypt.hash(password, 10);
 
-  const user = await prisma.user.create({
-    data: {
-      name,
-      email,
-      password,
-      // password: hashedPassword
-    }
-  });
+  const adminEmails = (process.env.ADMIN_EMAILS || '')
+  .split(',')
+  .map(email => email.trim().toLowerCase());
 
+const role = adminEmails.includes(email)
+  ? 'ADMIN'
+  : 'USER';
+
+const user = await prisma.user.create({
+  data: {
+    name,
+    email,
+    password: hashedPassword,
+    role: role
+  }
+});
   return {
     id: user.id,
     name: user.name,
@@ -45,8 +56,11 @@ export async function registerUser({ name, email, password }) {
   };
 }
 
-// LOGIN DE USUÁRIO
+
+
 export async function loginUser({ email, password }) {
+
+  
 
   const user = await prisma.user.findUnique({
     where: { email }
@@ -58,16 +72,16 @@ export async function loginUser({ email, password }) {
     throw error;
   }
 
-  // const passwordMatch = await bcrypt.compare(
-  //   password,
-  //   user.password
-  // );
+  const passwordMatch = await bcrypt.compare(
+    password,
+    user.password
+  );
 
-  // if (!passwordMatch) {
-  //   const error = new Error('E-mail ou senha inválidos.');
-  //   error.statusCode = 401;
-  //   throw error;
-  // }
+  if (!passwordMatch) {
+    const error = new Error('Senha ou email inválidos.');
+    error.statusCode = 401;
+    throw error;
+  }
 
   const token = jwt.sign(
     {
