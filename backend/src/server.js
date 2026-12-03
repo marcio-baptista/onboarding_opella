@@ -8,6 +8,9 @@ import productRoutes from './routes/productRoutes.js';
 
 import { errorHandler } from './middlewares/errorHandler.js';
 
+import swaggerUi from 'swagger-ui-express';
+import swaggerDocument from './docs/swagger.js';
+
 dotenv.config();
 
 const app = express();
@@ -20,6 +23,17 @@ app.use(
 );
 
 app.use(express.json());
+
+app.use(
+  '/api/docs',
+  swaggerUi.serve,
+  swaggerUi.setup(swaggerDocument)
+);
+
+app.get('/api/docs.json', (req, res) => {
+  res.json(swaggerDocument);
+});
+
 
 app.use('/api/auth', authRoutes);
 app.use('/api/users', userRoutes);
